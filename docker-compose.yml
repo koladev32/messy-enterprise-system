@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "5001:5001"
+    environment:
+      - SERVICE_NAME=auth_service
+      - FLASK_ENV=development
+    command: python auth-service/app.py
+    volumes:
+      - /tmp:/tmp
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: analytics-service
+    ports:
+      - "5002:5002"
+    environment:
+      - SERVICE_NAME=analytics_service
+      - FLASK_ENV=development
+    command: python analytics-service/app.py
+    volumes:
+      - /tmp:/tmp
+    depends_on:
+      - auth-service
+
+  order-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: order-api
+    ports:
+      - "5003:5003"
+    environment:
+      - SERVICE_NAME=order_api
+      - FLASK_ENV=development
+    command: python order-api/app.py
+    volumes:
+      - /tmp:/tmp
+    depends_on:
+      - auth-service
+      - fraud-service
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: admin-service
+    ports:
+      - "5004:5004"
+    environment:
+      - SERVICE_NAME=admin_service
+      - FLASK_ENV=development
+    command: python admin-service/app.py
+    volumes:
+      - /tmp:/tmp
+    depends_on:
+      - auth-service
+
+  fraud-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fraud-service
+    ports:
+      - "5005:5005"
+    environment:
+      - SERVICE_NAME=fraud_service
+      - FLASK_ENV=development
+    command: python fraud-service/app.py
+    volumes:
+      - /tmp:/tmp
+    depends_on:
+      - auth-service
