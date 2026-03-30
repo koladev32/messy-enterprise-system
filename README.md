@@ -10,11 +10,15 @@ Internal enterprise platform consisting of five interconnected microservices.
 - **admin-service**: Internal operations and support tools (port 5004)
 - **fraud-service**: Risk evaluation and scoring (port 5005)
 
-## Quick Start
+## Quick Start (Docker - Recommended)
 
 ```bash
 docker-compose up
 ```
+
+All five services start automatically. See [DOCKER_QUICK_START.md](DOCKER_QUICK_START.md) for details.
+
+## Quick Start (Local Python)
 
 Services will be available at `http://localhost:500X`
 

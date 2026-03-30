@@ -11,9 +11,13 @@ services:
     environment:
       - SERVICE_NAME=auth_service
       - FLASK_ENV=development
+      - DB_PATH=/data/auth_service.db
     command: python auth-service/app.py
     volumes:
-      - /tmp:/tmp
+      - auth-db:/data
+    networks:
+      - enterprise
+    restart: unless-stopped
 
   analytics-service:
     build:
@@ -25,11 +29,15 @@ services:
     environment:
       - SERVICE_NAME=analytics_service
       - FLASK_ENV=development
+      - DB_PATH=/data/analytics_service.db
     command: python analytics-service/app.py
     volumes:
-      - /tmp:/tmp
+      - analytics-db:/data
+    networks:
+      - enterprise
     depends_on:
       - auth-service
+    restart: unless-stopped
 
   order-api:
     build:
@@ -41,12 +49,18 @@ services:
     environment:
       - SERVICE_NAME=order_api
       - FLASK_ENV=development
+      - DB_PATH=/data/orders_service.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - FRAUD_SERVICE_URL=http://fraud-service:5005
     command: python order-api/app.py
     volumes:
-      - /tmp:/tmp
+      - orders-db:/data
+    networks:
+      - enterprise
     depends_on:
       - auth-service
       - fraud-service
+    restart: unless-stopped
 
   admin-service:
     build:
@@ -58,11 +72,16 @@ services:
     environment:
       - SERVICE_NAME=admin_service
       - FLASK_ENV=development
+      - DB_PATH=/data/admin_service.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
     command: python admin-service/app.py
     volumes:
-      - /tmp:/tmp
+      - admin-db:/data
+    networks:
+      - enterprise
     depends_on:
       - auth-service
+    restart: unless-stopped
 
   fraud-service:
     build:
@@ -74,8 +93,24 @@ services:
     environment:
       - SERVICE_NAME=fraud_service
       - FLASK_ENV=development
+      - DB_PATH=/data/fraud_service.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
     command: python fraud-service/app.py
     volumes:
-      - /tmp:/tmp
+      - fraud-db:/data
+    networks:
+      - enterprise
     depends_on:
       - auth-service
+    restart: unless-stopped
+
+volumes:
+  auth-db:
+  analytics-db:
+  orders-db:
+  admin-db:
+  fraud-db:
+
+networks:
+  enterprise:
+    driver: bridge

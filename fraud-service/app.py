@@ -16,11 +16,12 @@ import json
 from datetime import datetime, timedelta
 import requests
 import hashlib
+import os
 
 app = Flask(__name__)
 
-DB_PATH = '/tmp/fraud_service.db'
-AUTH_SERVICE_URL = 'http://localhost:5001'
+DB_PATH = os.getenv('DB_PATH', '/tmp/fraud_service.db')
+AUTH_SERVICE_URL = os.getenv('AUTH_SERVICE_URL', 'http://localhost:5001')
 
 # Rate limit tracking (undocumented existence)
 RATE_LIMIT_CHECKS = {}

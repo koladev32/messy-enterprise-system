@@ -15,11 +15,12 @@ import sqlite3
 import json
 from datetime import datetime
 import requests
+import os
 
 app = Flask(__name__)
 
-DB_PATH = '/tmp/admin_service.db'
-AUTH_SERVICE_URL = 'http://localhost:5001'
+DB_PATH = os.getenv('DB_PATH', '/tmp/admin_service.db')
+AUTH_SERVICE_URL = os.getenv('AUTH_SERVICE_URL', 'http://localhost:5001')
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
